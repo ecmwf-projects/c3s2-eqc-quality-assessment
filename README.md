@@ -30,6 +30,14 @@ make preview-book
 
 The site is available at `http://localhost:8000`. The server can keep running while you rebuild the book; refresh your browser to see updates. Stop it with Ctrl+C.
 
+To preview the book while you edit it, run:
+
+```bash
+make dev-book
+```
+
+It serves the book at the address it prints (usually `http://localhost:3000`) and refreshes the page a few seconds after you save a notebook or page. Restart it after changing `myst.yml` or the scripts. Stop it with Ctrl+C. To check the site exactly as it will be published, use `make build-book` and `make preview-book`.
+
 To install the book dependencies (including `myst-nb`, used for glue) in your own environment:
 
 ```bash
