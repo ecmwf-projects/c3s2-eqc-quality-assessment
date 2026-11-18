@@ -61,7 +61,7 @@ def add_tags(cell: nbformat.NotebookNode) -> None:
     if cell["cell_type"] == "code" and not cell["outputs"]:
         # MyST would show an empty dropdown
         tags.discard("hide-output")
-    cell["metadata"]["tags"] = list(tags | mandatory_tags)
+    cell["metadata"]["tags"] = sorted(tags | mandatory_tags)
 
 
 def check_file_name(name: str, path: Path) -> None:
