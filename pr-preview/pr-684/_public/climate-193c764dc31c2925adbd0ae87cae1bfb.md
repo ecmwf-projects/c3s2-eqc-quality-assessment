@@ -1,6 +1,4 @@
-# Seasonal forecasts
-
-![logo](../logoline_c3s.svg)
+# Climate projections
 
 The individual quality assessments produced by the EQC evaluators are listed and linked below.
 

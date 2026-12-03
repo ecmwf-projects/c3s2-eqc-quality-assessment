@@ -1,7 +1,5 @@
 # C3S EQC quality assessments
 
-![logo](logoline_c3s.svg)
-
 This Jupyter Book contains a collection of quality assessments of C3S data and applications produced by external evaluators under the C3S2_520 and C3S2_521 contracts, which provide an **evaluation and quality control (EQC)** function for selected datasets on the climate data store (CDS) and C3S applications.
 
 C3S has established an EQC framework for all its products and services to ensure that users are served well and that this will continue to be the case as their needs evolve. The main goal of the EQC for CDS datasets function is to develop precise statements about data quality that pertain to well-identified use cases. Those statements, in combination with other documented information about the datasets, constitute a knowledge base that can help users to assess fitness for purpose, given their needs and requirements.
