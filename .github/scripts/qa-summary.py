@@ -20,26 +20,45 @@ from pathlib import Path
 # What a failed hook means for the author of a notebook, by hook id
 HINTS = {
     "fix-markdown-strings": (
-        "Headings, links or the statement box differ from the template."
+        "Headings, links, or the statement box differ from the template."
+        " Common issues are incorrect header titles and non-DOI links."
+        " This can be resolved automatically by running `make qa` locally."
     ),
     "nbstripout": (
         "The notebook has empty cells or metadata that are not kept in the repository."
+        " This can be resolved automatically by running `make qa` locally."
     ),
     "validate-headings": (
         "The headings do not follow `templates/template_instructions.md`."
+        " Common issues are high-level headers with numbers, or missing heading levels"
+        " (e.g. going from ## to #### without ### inbetween)."
+        " This must be resolved manually."
     ),
     "validate-references": (
         "A reference such as `[[1]]` links to different targets in different places."
+        " This must be resolved manually."
     ),
     "validate-filenames": (
-        "The file name or folder does not follow the naming convention in the README."
+        "The file name or folder does not follow the naming convention in the README"
+        " (data-type_dataset-id-from-cds_attribute_q0N.ipynb)."
+        " This must be resolved manually."
     ),
     "check-notebook-links": (
-        "A link could not be reached. Correct it, or add it to `exclude` in"
-        " `lychee.toml` if it only fails here."
+        "A link could not be reached. Manually correct it in the notebook, or add it to `exclude` in"
+        " `lychee.toml` if it only fails on GitHub (i.e. you were able to access it from your computer)."
+        " This must be resolved manually."
     ),
-    "validate-images": "An external image is no longer served as an image.",
-    "validate-dois": "A DOI does not resolve.",
+    "validate-images": (
+        "An external image included in this notebook is no longer available."
+        " Update the link (if it has been moved), replace it with a different image, or remove it."
+        " This must be resolved manually."
+    ),
+    "validate-dois": (
+        "A DOI does not resolve. This is usually caused by a typo or a formatting error."
+        " Check if you are able to access the problematic DOI from your computer,"
+        " and fix the formatting issue if you can find it."
+        " This must be resolved manually."
+    ),
 }
 MODIFIED_HINT = "This check corrects the files itself."
 FOOTER = "To fix: run `make qa`, commit the files it changes and correct the rest.\n"
