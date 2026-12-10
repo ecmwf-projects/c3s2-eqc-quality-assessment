@@ -8,7 +8,6 @@ from pathlib import Path
 import nbformat
 import nbformat.v4
 
-LOGO_NAME = "logoline_c3s.svg"
 MANDATORY_TAGS: dict[str, set[str]] = {"code": {"hide-input"}}
 README_PATH = Path("./README.md")
 GLUE_MIME_PREFIX = "application/papermill.record/"
@@ -39,9 +38,7 @@ def get_disclaimer(readme: Path) -> str:
     return "\n".join(disclaimer)
 
 
-def add_header(notebook: nbformat.NotebookNode, path: Path, root: Path) -> None:
-    logo_path = "../" * len(path.parent.relative_to(root).parts) + LOGO_NAME
-    header = [f"![logo]({logo_path})"]
+def move_title_first(notebook: nbformat.NotebookNode) -> None:
     # MyST moves the title above the page, and only removes it if it comes first
     for index, cell in enumerate(notebook.cells):
         lines = cell["source"].splitlines() if cell["cell_type"] == "markdown" else []
@@ -50,9 +47,8 @@ def add_header(notebook: nbformat.NotebookNode, path: Path, root: Path) -> None:
             cell["source"] = "\n".join(lines)
             if not cell["source"].strip():
                 del notebook.cells[index]
-            header.insert(0, title)
-            break
-    notebook.cells.insert(0, nbformat.v4.new_markdown_cell("\n\n".join(header)))
+            notebook.cells.insert(0, nbformat.v4.new_markdown_cell(title))
+            return
 
 
 def add_tags(cell: nbformat.NotebookNode) -> None:
@@ -188,7 +184,7 @@ def convert_notebook(path: Path, root: Path, disclaimer: bool) -> None:
 
     if disclaimer:
         add_disclaimer(notebook)
-    add_header(notebook, path, root)
+    move_title_first(notebook)
     glue_figures = extract_glue_figures(notebook, path)
 
     for cell in notebook.cells:
