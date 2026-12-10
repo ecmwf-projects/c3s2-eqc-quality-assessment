@@ -6,7 +6,7 @@ UNWANTED_DIR := __MACOSX
 export UV_PROJECT_ENVIRONMENT ?= .venv-tools
 
 
-.PHONY: help qa qa-all clean-book pre-build-book patch-jupyter-book build-book preview-book dev-book
+.PHONY: help qa qa-all clean-book pre-build-book patch-jupyter-book build-book test-book-urls preview-book dev-book
 
 .DEFAULT_GOAL := help
 
@@ -33,6 +33,9 @@ patch-jupyter-book: # Use the full file names in page URLs
 build-book: pre-build-book patch-jupyter-book ## Build the Jupyter Book
 	cd $(PRE_BUILD_DIR) && uv run --project $(CURDIR) --group book jupyter-book build --html --strict
 	uv run python scripts/post-build.py $(PRE_BUILD_DIR)/_build/html
+
+test-book-urls: patch-jupyter-book ## Check that pages get the full file name as URL
+	uv run --group book python scripts/test-book-urls.py
 
 preview-book: ## Serve the built book at http://localhost:8000 (Ctrl+C to stop)
 	uv run python -m http.server 8000 --bind 127.0.0.1 --directory $(PRE_BUILD_DIR)/_build/html

@@ -89,6 +89,7 @@ jobs:
       env:
         CHANGED_FILES: ${{ needs.changed-files.outputs.files }}
       run: uv run python .github/scripts/prune-notebooks.py
+    - run: make test-book-urls
     - run: make build-book PRE_BUILD_DIR=${{ env.PRE_BUILD_DIR }} PRE_BUILD_FLAGS=${{ env.PRE_BUILD_FLAGS }}
       env:
         BASE_URL: /${{ github.event.repository.name }}/pr-preview/pr-${{ github.event.number }}
