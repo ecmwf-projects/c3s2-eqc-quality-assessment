@@ -6,7 +6,7 @@ UNWANTED_DIR := __MACOSX
 export UV_PROJECT_ENVIRONMENT ?= .venv-tools
 
 
-.PHONY: help qa qa-all clean-book pre-build-book build-book preview-book dev-book
+.PHONY: help qa qa-all clean-book pre-build-book patch-jupyter-book build-book preview-book dev-book
 
 .DEFAULT_GOAL := help
 
@@ -27,12 +27,15 @@ pre-build-book: clean-book ## Prepare temporary files and run pre-build script
 	tmpdir=$$(mktemp -d) && cp -r * "$$tmpdir" && rm -fr "$$tmpdir/$(UNWANTED_DIR)" && mv "$$tmpdir" $(PRE_BUILD_DIR)
 	uv run --group book python scripts/pre-build.py $(PRE_BUILD_DIR) $(PRE_BUILD_FLAGS)
 
-build-book: pre-build-book ## Build the Jupyter Book
+patch-jupyter-book: # Use the full file names in page URLs
+	uv run --group book python scripts/patch-jupyter-book.py
+
+build-book: pre-build-book patch-jupyter-book ## Build the Jupyter Book
 	cd $(PRE_BUILD_DIR) && uv run --project $(CURDIR) --group book jupyter-book build --html --strict
 	uv run python scripts/post-build.py $(PRE_BUILD_DIR)/_build/html
 
 preview-book: ## Serve the built book at http://localhost:8000 (Ctrl+C to stop)
 	uv run python -m http.server 8000 --bind 127.0.0.1 --directory $(PRE_BUILD_DIR)/_build/html
 
-dev-book: pre-build-book ## Preview the book with live reload while you edit it (Ctrl+C to stop)
+dev-book: pre-build-book patch-jupyter-book ## Preview the book with live reload while you edit it (Ctrl+C to stop)
 	uv run --group book python scripts/dev-book.py . $(PRE_BUILD_DIR) $(PRE_BUILD_FLAGS)
