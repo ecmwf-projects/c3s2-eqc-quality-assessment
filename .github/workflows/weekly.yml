@@ -79,3 +79,42 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
       run: python3 .github/scripts/report-broken-links.py "$RUNNER_TEMP/links.json"
+
+  # A preview stays behind when the workflow that removes it fails or is cancelled
+  remove-closed-previews:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+        sparse-checkout: .github/scripts
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: gh-pages
+        path: _gh-pages
+        persist-credentials: true # the deploy script pushes to gh-pages
+    - name: Remove previews of closed pull requests
+      shell: bash # sets pipefail, so a failed API call fails the job
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        shopt -s nullglob
+        previews=(_gh-pages/pr-preview/pr-*/)
+        for preview in "${previews[@]}"; do
+            PR=$(basename "$preview")
+            PR=${PR#pr-}
+            [[ $PR =~ ^[0-9]+$ ]] || continue
+            state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .state)
+            if [[ $state == closed ]]; then
+                .github/scripts/deploy-gh-pages.sh _gh-pages "pr-preview/pr-$PR" "Remove preview for PR #$PR"
+                # The preview is gone, so a failure here would not be retried next week
+                PR=$PR .github/scripts/pr-comment.sh update previews "**Previews:** removed because the pull request was closed." \
+                    || echo "::warning::Could not update the previews comment of PR #$PR"
+            fi
+        done
+    - run: .github/scripts/pages-size.sh _gh-pages
