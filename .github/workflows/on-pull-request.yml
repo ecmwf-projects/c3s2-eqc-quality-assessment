@@ -27,6 +27,11 @@ jobs:
     if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      summary: ${{ steps.summary.outputs.markdown }}
+    defaults:
+      run:
+        shell: bash # sets pipefail, so `| tee` keeps the exit status of pre-commit
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -43,9 +48,27 @@ jobs:
         path: ~/.cache/pre-commit
         key: pre-commit-${{ steps.python.outputs.version }}-${{ hashFiles('.pre-commit-config.yaml') }}
     - name: QA on all files
-      run: uv run pre-commit run --show-diff-on-failure --color=always --all-files
+      id: all
+      run: uv run pre-commit run --show-diff-on-failure --color=always --all-files 2>&1 | tee "$RUNNER_TEMP/qa-all.log"
     - name: Manual QA on modified files
-      run: uv run pre-commit run --show-diff-on-failure --color=always --hook-stage manual --from-ref origin/main --to-ref HEAD
+      id: changed
+      run: uv run pre-commit run --show-diff-on-failure --color=always --hook-stage manual --from-ref origin/main --to-ref HEAD 2>&1 | tee "$RUNNER_TEMP/qa-changed.log"
+    - name: Summarise
+      id: summary
+      continue-on-error: true # never changes the result of the job
+      if: ${{ !cancelled() && steps.all.conclusion != 'skipped' }}
+      env:
+        ALL: ${{ steps.all.outcome }}
+        CHANGED: ${{ steps.changed.outcome }}
+      run: |
+        python3 .github/scripts/qa-summary.py checks "All files:$ALL=$RUNNER_TEMP/qa-all.log" "Changed files:$CHANGED=$RUNNER_TEMP/qa-changed.log" >"$RUNNER_TEMP/summary.md"
+        cat "$RUNNER_TEMP/summary.md" >>"$GITHUB_STEP_SUMMARY"
+        delimiter=$(openssl rand -hex 16)
+        {
+            echo "markdown<<$delimiter"
+            cat "$RUNNER_TEMP/summary.md"
+            echo "$delimiter"
+        } >>"$GITHUB_OUTPUT"
 
   changed-files:
     if: github.event.action != 'closed'
@@ -75,6 +98,11 @@ jobs:
     needs: changed-files
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      summary: ${{ steps.summary.outputs.markdown }}
+    defaults:
+      run:
+        shell: bash # sets pipefail, so `| tee` keeps the exit status of the build
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -86,13 +114,29 @@ jobs:
       env:
         CHANGED_FILES: ${{ needs.changed-files.outputs.files }}
       run: uv run python .github/scripts/prune-notebooks.py
-    - run: make build-book PRE_BUILD_DIR=${{ env.PRE_BUILD_DIR }} PRE_BUILD_FLAGS=${{ env.PRE_BUILD_FLAGS }}
+    - id: build
+      run: make build-book PRE_BUILD_DIR=${{ env.PRE_BUILD_DIR }} PRE_BUILD_FLAGS=${{ env.PRE_BUILD_FLAGS }} 2>&1 | tee "$RUNNER_TEMP/build.log"
     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       if: needs.changed-files.outputs.files != '' && github.event.pull_request.head.repo.full_name == github.repository
       with:
         name: preview
         path: ${{ env.PRE_BUILD_DIR }}/_build/html
         retention-days: 1
+    - name: Summarise
+      id: summary
+      continue-on-error: true # never changes the result of the job
+      if: ${{ !cancelled() && steps.build.conclusion != 'skipped' }}
+      env:
+        BUILD: ${{ steps.build.outcome }}
+      run: |
+        python3 .github/scripts/qa-summary.py build "$BUILD" "$RUNNER_TEMP/build.log" >"$RUNNER_TEMP/summary.md"
+        cat "$RUNNER_TEMP/summary.md" >>"$GITHUB_STEP_SUMMARY"
+        delimiter=$(openssl rand -hex 16)
+        {
+            echo "markdown<<$delimiter"
+            cat "$RUNNER_TEMP/summary.md"
+            echo "$delimiter"
+        } >>"$GITHUB_OUTPUT"
 
   deploy-preview:
     if: needs.changed-files.outputs.files != '' && github.event.pull_request.head.repo.full_name == github.repository
@@ -120,6 +164,42 @@ jobs:
         PR: ${{ github.event.number }}
       run: |
         .github/scripts/deploy-gh-pages.sh _gh-pages "pr-preview/pr-$PR" "Deploy preview for PR #$PR" _preview
+
+  # The summaries are built from the output of PR code, so they are only ever passed on as data
+  comment-qa:
+    if: >-
+      ${{ !cancelled()
+          && (needs.qa.outputs.summary != '' || needs.build-preview.outputs.summary != ''
+              || needs.qa.result == 'failure' || needs.build-preview.result == 'failure')
+          && github.event.pull_request.head.repo.full_name == github.repository
+          && github.event.pull_request.user.login != 'dependabot[bot]' }}
+    needs: [qa, build-preview]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+        sparse-checkout: .github/scripts
+    - name: Comment PR
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR: ${{ github.event.number }}
+        QA_RESULT: ${{ needs.qa.result }}
+        BUILD_RESULT: ${{ needs.build-preview.result }}
+        QA: ${{ needs.qa.outputs.summary }}
+        BUILD: ${{ needs.build-preview.outputs.summary }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        # The summary is missing when a job fails early, and can't tell why a later step failed
+        failed="This job failed, see the [workflow run]($RUN_URL)."
+        if [[ $QA_RESULT == failure ]]; then QA="${QA:-### QA checks}"$'\n\n'"$failed"; fi
+        if [[ $BUILD_RESULT == failure ]]; then BUILD="${BUILD:-### Book build}"$'\n\n'"$failed"; fi
+        # Start commenting when something fails; afterwards keep the comment current
+        if [[ $QA_RESULT == failure || $BUILD_RESULT == failure ]]; then verb=upsert; else verb=update; fi
+        .github/scripts/pr-comment.sh "$verb" qa "$QA"$'\n\n'"$BUILD"
 
   remove-preview:
     if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
