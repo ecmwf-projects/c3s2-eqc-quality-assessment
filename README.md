@@ -16,6 +16,12 @@ To run the quality assurance checks:
 make qa
 ```
 
+To run them every time you commit:
+
+```bash
+make setup
+```
+
 To build the book:
 
 ```bash
