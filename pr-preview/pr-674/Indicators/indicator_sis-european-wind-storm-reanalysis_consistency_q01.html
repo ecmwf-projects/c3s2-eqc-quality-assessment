@@ -600,17 +600,19 @@ different tracking algorithms have different sensitivities, strengths, and limit
 For example,
 the MSLP approach generally represents low-frequency, large-scale features,
 while vorticity represents high-frequency, small-scale features
-[<a class="reference external" href="https://doi.org/10.1175/BAMS-D-11-00154.1" rel="noreferrer" target="_blank">Neu+13</a>, <a class="reference external" href="https://doi.org/10.1175/1520-0493(2003)131%3C2012:ACORRD%3E2.0.CO;2" rel="noreferrer" target="_blank">Hodges+03</a>]</p>
+[<a class="reference external" href="https://doi.org/10.1175/BAMS-D-11-00154.1" rel="noreferrer" target="_blank">Neu+13</a>, <a class="reference external" href="https://doi.org/10.1175/1520-0493(2003)131%3C2012:ACORRD%3E2.0.CO;2" rel="noreferrer" target="_blank">Hodges+03</a>].</p>
 <p>Here,
-we evaluate the consistency between outputs of both algorithms in terms of
+we evaluate the consistency between the outputs of both algorithms in terms of
 sensitivity,
 windstorm duration,
 spatial distribution,
 and
 windstorm intensity.
-This comparison is performed as an internal consistency check,
-rather than a validation using external data.
-The aim is to provide guidance on the choice of algorithm and the consequences of using one over the other, or both at the same time.</p>
+This intercomparison assesses the degree of agreement and differences in behaviour between the two algorithms,
+without assuming that either provides a definitive reference.
+The comparison is performed as an internal consistency check,
+rather than a validation of accuracy using external reference data.
+The aim is to provide guidance on algorithm selection and the implications of using either algorithm individually or both in combination.</p>
 </section>
 <section id="quality-assessment-statement">
 <h2>📢 Quality assessment statement<a class="headerlink" href="#quality-assessment-statement" title="Link to this heading">#</a></h2>
@@ -620,7 +622,7 @@ The aim is to provide guidance on the choice of algorithm and the consequences o
 <li><p>The Hodges algorithm detects substantially more windstorms than TempestExtremes (1 899 versus 871, or 2.2× more overall), with the difference in sensitivity varying seasonally from 1.5× in summer (JJA) to 2.6× in winter (DJF). Hodges also detects a larger proportion of short-lived windstorms. Users should therefore expect algorithm choice to affect absolute storm counts.</p></li>
 <li><p>Despite these differences in sensitivity, many storms are identified by both algorithms. A total of 649 matched storm pairs were found, representing 75% of TempestExtremes storms and 34% of Hodges storms. This matched subset provides a high-confidence catalogue of storms detected consistently by both methods and can be used where agreement between algorithms is more important than maximum coverage.</p></li>
 <li><p>For matched storms, the two algorithms generally describe the same event in a very similar way. Track durations show no systematic bias, with a median difference of 0 days (interquartile range −0.25 to +0.25). Differences in track start and end locations are also typically small (median 18 and 31 km, respectively).</p></li>
-<li><p>The largest differences occur in where storms are detected. TempestExtremes is relatively more sensitive over the North Atlantic and North Sea, whereas Hodges detects relatively more storms across northern, eastern, and southern Europe. These spatial differences are reflected consistently in both the track-level analysis and the derived indicators.</p></li>
+<li><p>The largest differences occur in terms of where storms are detected. TempestExtremes is relatively more sensitive over the North Atlantic and North Sea, whereas Hodges detects relatively more storms across northern, eastern, and southern Europe. These spatial differences are reflected consistently in both the track-level analysis and the derived indicators.</p></li>
 <li><p>Regional indicators derived from either algorithm provide internally consistent information on year-to-year variability and long-term changes within a given region. However, because the algorithms exhibit different spatial sensitivities, comparisons of storm climatology between regions should account for algorithm-dependent detection biases.</p></li>
 </ul>
 </div>
@@ -628,7 +630,9 @@ The aim is to provide guidance on the choice of algorithm and the consequences o
 <section id="methodology">
 <h2>📋 Methodology<a class="headerlink" href="#methodology" title="Link to this heading">#</a></h2>
 <p>This notebook examines the consistency in windstorm characteristics between the two tracking algorithms used in the <a class="reference external" href="https://doi.org/10.24381/bf1f06a9" rel="noreferrer" target="_blank"><em>Windstorm tracks and footprints derived from reanalysis over Europe between 1940 to present</em></a> dataset.</p>
-<p>The analysis and results are organised in the following steps, which are detailed in the sections below:</p>
+<p>The analysis and results are organised in the following steps, which are detailed in the sections below.
+Each section addresses a different aspect of the dataset,
+and can be read individually.</p>
 <p><strong><a class="reference internal" href="#indicator-sis-european-wind-storm-reanalysis-consistency-q01-section-setup"><span class="std std-ref">1. Code setup</span></a></strong></p>
 <ul class="simple">
 <li><p>Import all required libraries.</p></li>
@@ -2817,7 +2821,7 @@ which works as follows:</p>
 <li><p>For each remaining pair of tracks, compute the mean distances between matched-up timestamps.</p></li>
 <li><p>Keep only those pairs where the mean distance is &lt;300 km.</p></li>
 </ul>
-<div class="cell tag_hide-input tag_hide-output docutils container">
+<div class="cell tag_hide-output tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
 <p class="collapsed admonition-title">Show code cell source</p>
@@ -3413,7 +3417,7 @@ and also loaded into a Pandas DataFrame.</p>
 which can be retrieved from <a class="reference external" href="https://ec.europa.eu/eurostat/web/nuts" rel="noreferrer" target="_blank">GISCO</a>.
 These ancillary data are loaded into a GeoPandas <a class="reference external" href="https://geopandas.org/en/latest/docs/reference/api/geopandas.GeoDataFrame.html" rel="noreferrer" target="_blank">GeoDataFrame</a>
 and combined with the indicators table:</p>
-<div class="cell tag_hide-input tag_hide-output docutils container">
+<div class="cell tag_hide-output tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
 <p class="collapsed admonition-title">Show code cell source</p>
@@ -3677,7 +3681,7 @@ and
 ratio (Hodges / TempestExtremes)
 between algorithms
 and append them to the GeoDataFrame as additional entries along the <code class="docutils literal notranslate"><span class="pre">algorithm</span></code> index:</p>
-<div class="cell tag_hide-input tag_hide-output docutils container">
+<div class="cell tag_hide-output tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
 <p class="collapsed admonition-title">Show code cell source</p>
@@ -3973,7 +3977,7 @@ and append them to the GeoDataFrame as additional entries along the <code class=
 <p>It is immediately clear from this comparison that the Hodges algorithm detects many (2.2×) more windstorms overall than TempestExtremes.</p>
 <p>Next, we compare storm counts over monthly, seasonal, and yearly time scales.
 For this, each individual storm is assigned a timestamp based on when it was first detected.</p>
-<div class="cell tag_hide-input tag_hide-output docutils container">
+<div class="cell tag_hide-output tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
 <p class="collapsed admonition-title">Show code cell source</p>
@@ -4348,7 +4352,7 @@ by calendar month, season, and year.</span><a class="headerlink" href="#indicato
 <h4>Track count comparison (matchups)<a class="headerlink" href="#track-count-comparison-matchups" title="Link to this heading">#</a></h4>
 <p>Next,
 we compare the behaviour of the two algorithms for windstorm tracks found by both.</p>
-<div class="cell tag_hide-input tag_hide-output docutils container">
+<div class="cell tag_hide-output tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
 <p class="collapsed admonition-title">Show code cell source</p>
@@ -4536,7 +4540,7 @@ we compare the durations of windstorm tracks found by the Hodges and TempestExtr
 <p>Windstorm duration is calculated as the time difference between the first and last detections of a given windstorm ID.
 Because the dataset provides tracks in 6-hour timestamps,
 track durations are in increments of 0.25 days.</p>
-<div class="cell tag_hide-input tag_hide-output docutils container">
+<div class="cell tag_hide-output tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
 <p class="collapsed admonition-title">Show code cell source</p>
@@ -5350,7 +5354,7 @@ first tracked, last tracked, or both.
 Here,
 we investigate the relative frequency of each of these scenarios
 by calculating the difference in start and end time for each matched-up windstorm track.</p>
-<div class="cell tag_hide-input tag_hide-output docutils container">
+<div class="cell tag_hide-output tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
 <p class="collapsed admonition-title">Show code cell source</p>
@@ -5482,7 +5486,7 @@ by calculating the difference in start and end time for each matched-up windstor
 </div></div>
 </details>
 </div>
-<div class="cell tag_hide-input tag_hide-output docutils container">
+<div class="cell tag_hide-output tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
 <p class="collapsed admonition-title">Show code cell source</p>
@@ -5849,7 +5853,7 @@ we calculate the distance between the start/end location from either algorithm f
 </div>
 </details>
 </div>
-<div class="cell tag_hide-input tag_hide-output docutils container">
+<div class="cell tag_hide-output tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
 <p class="collapsed admonition-title">Show code cell source</p>
@@ -5981,7 +5985,7 @@ we calculate the distance between the start/end location from either algorithm f
 </div></div>
 </details>
 </div>
-<div class="cell tag_hide-input tag_hide-output docutils container">
+<div class="cell tag_hide-output tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
 <p class="collapsed admonition-title">Show code cell source</p>
@@ -7478,7 +7482,7 @@ The example used here is a windstorm from late December 1985
 (Hodges ID 969, TempestExtremes ID 468).
 This can be customised in the following code cell.
 This is most easily done by generating a request on the CDS download page and pasting the year, month, and day into this cell.</p>
-<div class="cell tag_hide-input tag_hide-output docutils container">
+<div class="cell tag_hide-output tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
 <p class="collapsed admonition-title">Show code cell source</p>
