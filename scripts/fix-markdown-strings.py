@@ -6,21 +6,15 @@ import nbformat
 
 STRING_MAPPER = {
     # Template
-    "## Use case:": "## 🌍 Use case:",
-    "## Use Case:": "## 🌍 Use case:",
-    "## 🌍 Use Case:": "## 🌍 Use case:",
-    "## Quality assessment question": "## ❓ Quality assessment question",
-    "## Quality Assessment Question": "## ❓ Quality assessment question",
-    "## Quality Assessment question": "## ❓ Quality assessment question",
-    "## ❓ Quality Assessment Question": "## ❓ Quality assessment question",
-    "## Quality assessment statement": "## 📢 Quality assessment statement",
-    "## Quality Assessment Statement": "## 📢 Quality assessment statement",
-    "## 📢 Quality Assessment Statement": "## 📢 Quality assessment statement",
-    "## Methodology": "## 📋 Methodology",
-    "## Analysis and results": "## 📈 Analysis and results",
-    "## Analysis and Results": "## 📈 Analysis and results",
-    "## 📈 Analysis and Results": "## 📈 Analysis and results",
-    "## If you want to know more": "## ℹ️ If you want to know more",
+    "## Use Case:": "## Use case:",
+    "## 🌍 Use Case:": "## Use case:",
+    "## Quality Assessment Question": "## Quality assessment question",
+    "## Quality Assessment question": "## Quality assessment question",
+    "## ❓ Quality Assessment Question": "## Quality assessment question",
+    "## Quality Assessment Statement": "## Quality assessment statement",
+    "## 📢 Quality Assessment Statement": "## Quality assessment statement",
+    "## Analysis and Results": "## Analysis and results",
+    "## 📈 Analysis and Results": "## Analysis and results",
     "BOpen": "B-Open",
     # CADS
     "/cdsapp#!/dataset/": "/datasets/",
@@ -106,7 +100,7 @@ def fix_template_divergences(path: Path) -> None:
 
         sections = []
         for section in cell.get("source", "").split("## "):
-            if section.startswith("📢 Quality assessment statement"):
+            if section.removeprefix("📢 ").startswith("Quality assessment statement"):
                 for line in section.splitlines():
                     if line.strip().startswith("```{admonition}"):
                         newline = (
