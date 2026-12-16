@@ -4,4 +4,5 @@ import re
 
 
 def plain_headings(source: str) -> str:
-    return re.sub(r"^## (?:🌍|❓|📢|📋|📈|ℹ️) ", "## ", source, flags=re.MULTILINE)
+    source = re.sub(r"^## (?:🌍|❓|📢|📋|📈|ℹ️) ", "## ", source, flags=re.MULTILINE)
+    return re.sub(r"^## Use case: *", "## Use case\n\n", source, flags=re.MULTILINE)

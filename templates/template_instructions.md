@@ -48,7 +48,7 @@ Please feel free to add new or missing authors and affiliations to said page.
 
 ## Use case
 
-The use case is listed directly in the heading of the section: `## Use case: ...`
+Use `## Use case` as the heading. Leave a blank line and describe the use case in the paragraph below.
 
 ## User question
 

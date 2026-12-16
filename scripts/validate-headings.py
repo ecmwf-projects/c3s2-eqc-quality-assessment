@@ -6,7 +6,7 @@ import nbformat
 from headings import plain_headings
 
 HEADINGS = (
-    "## Use case:",
+    "## Use case",
     "## Quality assessment question",
     "## Quality assessment statement",
     "## Methodology",
@@ -62,7 +62,9 @@ def validate_headers(path: Path) -> None:
                 assert title_count, f"{path=!s}: The first line is not a title."
 
             for heading in headings_count:
-                if line.startswith(heading):
+                if line == heading or (
+                    heading != "## Use case" and line.startswith(heading)
+                ):
                     headings_count[heading] += 1
                     break
             else:
