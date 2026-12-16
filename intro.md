@@ -10,15 +10,15 @@ The revised EQC framework makes a distinction between quality assurance, quality
 
 ::::{grid}
 
-:::{grid-item-card} ✅ Quality assurance
+:::{grid-item-card} Quality assurance
 data quality checks against key requirements
 :::
 
-:::{grid-item-card} 🧭 Quality assessments
+:::{grid-item-card} Quality assessments
 scientific assessments which answer user questions
 :::
 
-:::{grid-item-card} 🏆 Fitness for purpose
+:::{grid-item-card} Fitness for purpose
 deciding whether data is suitable for a particular use
 :::
 ::::

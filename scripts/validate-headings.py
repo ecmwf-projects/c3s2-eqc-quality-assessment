@@ -3,14 +3,15 @@ import re
 from pathlib import Path
 
 import nbformat
+from headings import plain_headings
 
 HEADINGS = (
-    "## 🌍 Use case:",
-    "## ❓ Quality assessment question",
-    "## 📢 Quality assessment statement",
-    "## 📋 Methodology",
-    "## 📈 Analysis and results",
-    "## ℹ️ If you want to know more",
+    "## Use case:",
+    "## Quality assessment question",
+    "## Quality assessment statement",
+    "## Methodology",
+    "## Analysis and results",
+    "## If you want to know more",
 )
 
 ADMONITION_TITLE = "These are the key outcomes of this assessment"
@@ -31,7 +32,7 @@ def validate_headers(path: Path) -> None:
         if cell["cell_type"] != "markdown":
             continue
 
-        source = cell.get("source", "")
+        source = plain_headings(cell.get("source", ""))
         anchors.update(re.findall(r"\((.*?)\)=(?!`)", source))
         references.update(re.findall(r"\[\]\((.*?)\)", source))
 

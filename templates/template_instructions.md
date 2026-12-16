@@ -13,14 +13,14 @@ Some additional formatting required for the Jupyter Book will be automatically a
 ```{note}
 Please follow the headings and subheadings approach used in the template. The level of the heading is determined by the number of hashes before it (#Title, ##Use case, etc.). The following link should be helpful: https://mystmd.org/guide/quickstart-myst-markdown
 
-Also note that icons have been added to most of the headings. These are standardised so should be the same for each assessment.
+Use the standard section headings from the template without icons.
 ```
 
 ```{note}
 **References in the text should be made in the format`[[1]](https://doi.org/10.1038/s41598-018-20628-2))`, using a doi link wherever possible. The links are checked when the book is built, and broken links will cause an error to be raised.**
 ```
 
-## Assessment title (no icons)
+## Assessment title
 
 We do not aim to be completely prescriptive about the title, it should be readable and descriptive, but also include some keywords to increase searchability, e.g. *Seasonal forecasts bias assessment for impact models*.
 
@@ -46,19 +46,19 @@ The author(s) of individual notebooks are no longer credited in the notebooks th
 but in a [shared credits page](../credits.md).
 Please feel free to add new or missing authors and affiliations to said page.
 
-## 🌍 Use case
+## Use case
 
 The use case is listed directly in the heading of the section: `## Use case: ...`
 
-## ❓ User question
+## User question
 
 User question, or User questions, if more than one question is answered in the assessment, or if a second question helps clarify the aim of the assessment. The question or questions are bold and highlighted with bullet points.
 
-## Context text (no heading or icon)
+## Context text (no heading)
 
 A section of text with no heading which appears after the user question and before the quality assessment statement. References can be used to link to examples of relevant literature or example applications relevant to the use case and user question. It should be as short as possible, but contain enough information for users to understand the context of the assessment and the main approach to be used. Together with the assessment title, use case and user question, and assessment statement all key information should be contained at the top of the assessment.
 
-## 📢 Quality assessment statement
+## Quality assessment statement
 
 Key results and guidance including an answer to the user question, as a bulleted list.
 
@@ -66,7 +66,7 @@ Key results and guidance including an answer to the user question, as a bulleted
 The blue notification box that contains the quality assessment statement bullet points will not appear in GitHub, but will be rendered when the Jupyter Book page is created.
 ```
 
-## Figure (no heading or icon)
+## Figure (no heading)
 
 A key figure should be included if possible, acting as a 'graphical abstract' for the assessment. This could be a figure generated later in the code, or from an external source (if licensing allows reproduction) - in this case the source should be cited in the caption. Images should be dragged and dropped into the markdown cell, which creates an 'attachment code', and the external file is not needed.
 
@@ -78,7 +78,7 @@ The figure should always include an explanatory caption and/or title.
 The figure formatting will not render in Github, but will work when the Jupyter Book page is built. Also note that the figure numbering is automatic, and starts at 1 in each Notebook.
 ```
 
-## 📋 Methodology
+## Methodology
 
 Some text to introduce the methodology, including relevant sources, followed by a numbered list of the analysis steps under the 'analysis and results' section. The headings of each list item should link to the sections within 'Analysis and results' - this needs to be done manually. Extra steps or explanations can be added in the bullets between each numbered item.
 
@@ -89,11 +89,11 @@ The syntax for the link in the methodology list is: `[](section-1)`, where no te
 ### 1. Section 1 title
 ```
 
-## 📈 Analysis and results
+## Analysis and results
 
 A series of subsections with the same titles as in the listen in the methodology. In turn, these can have their own subsections. Code cells will be collapsed when the Jupyter Book is built. The final results should be clearly presented and discussed, supporting (but not repeating), the quality assessment statement.
 
-## ℹ️ If you want to know more
+## If you want to know more
 
 Including a key resources subsection, which can link to suggested further reading, code packages used, and the relevant CDS catalogue entries. Try to link to relevant applications of the data, such as the C3S Climate Atlas, for projections, or the relevant parts of the European State of the Climate report for some ECVs.
 

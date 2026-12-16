@@ -7,6 +7,7 @@ from pathlib import Path
 
 import nbformat
 import nbformat.v4
+from headings import plain_headings
 
 MANDATORY_TAGS: dict[str, set[str]] = {"code": {"hide-input"}}
 README_PATH = Path("./README.md")
@@ -188,6 +189,8 @@ def convert_notebook(path: Path, root: Path, disclaimer: bool) -> None:
     glue_figures = extract_glue_figures(notebook, path)
 
     for cell in notebook.cells:
+        if cell["cell_type"] == "markdown":
+            cell["source"] = plain_headings(cell["source"])
         add_tags(cell)
         decode_attachments(cell, path)
         replace_glue_figures(cell, glue_figures, path)
