@@ -35,24 +35,24 @@ Taken together, the outcomes of these activities provide the key information nee
 
 Each quality assessment is comprised of
 
-- **Use Case**: Description of an application of a user from the user perspective.
+- **Use case**: Description of an application of a user from the user perspective.
 
-- **User Question**: Question from a user regarding quality attributes of a dataset in the context of their application.
+- **User question**: Question from a user regarding quality attributes of a dataset in the context of their application.
 
-- **Quality Assessment**: Scientific evaluation of quality-related user questions including guidance on suitability for a specific use (“How, and how well can I use the data for my purpose?”, “Is the dataset adequate to address my problem?”, “What is the most suitable C3S dataset to tackle my problem?”)
+- **Quality assessment**: Scientific evaluation of quality-related user questions including guidance on suitability for a specific use (“How, and how well can I use the data for my purpose?”, “Is the dataset adequate to address my problem?”, “What is the most suitable C3S dataset to tackle my problem?”)
 
 These assessments are organised by the type of data they address. Note that while each assessment focusses on addressing the quality of a particular dataset, it may rely on other types of data as well (e.g. reanalysis for bias assessment).
 
 1. [Satellite observations](Satellite_ECVs/satellite.md)
-1. [Insitu observations](In_Situ/insitu.md)
+1. [In situ observations](In_Situ/insitu.md)
 1. [Reanalysis](Reanalyses/reanalysis.md)
 1. [Seasonal forecasts](Seasonal_Forecasts/seasonal.md)
 1. [Climate projections](Climate_Projections/climate.md)
 1. [Climate indicators](Indicators/indicator.md)
 1. [Derived datasets](Derived_Datasets/derived.md)
-1. [C3S applications](Applications/application.md)
+1. [Applications](Applications/application.md)
 
-## Running the Notebooks
+## Running the notebooks
 
 Most of these quality assessments include Python code to produce data and figures which help answer the user question.
 This code is included for transparency and traceability, as the software was primarily designed to support evaluators running the assessments.

@@ -1,4 +1,4 @@
-# Satellite Observations
+# Satellite observations
 
 The individual quality assessments produced by the EQC evaluators are listed and linked below.
 
