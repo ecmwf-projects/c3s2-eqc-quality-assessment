@@ -6,12 +6,15 @@ UNWANTED_DIR := __MACOSX
 export UV_PROJECT_ENVIRONMENT ?= .venv-tools
 
 
-.PHONY: help qa qa-all clean-book pre-build-book build-book
+.PHONY: help setup qa qa-all clean-book pre-build-book build-book
 
 .DEFAULT_GOAL := help
 
 help: ## Show this help menu
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-16s\033[0m %s\n", $$1, $$2}'
+
+setup: ## Install the git hooks, so the checks run when you commit
+	uv run pre-commit install
 
 qa: ## Run code quality tools
 	uv run pre-commit run --all-files
